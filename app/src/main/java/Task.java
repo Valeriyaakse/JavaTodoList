@@ -13,10 +13,10 @@ public class Task {
     private TaskStatus taskStatus;
     private LocalDate deadline;
 
-    Task(String taskName){
+    Task(String taskName, String taskBody, LocalDate deadline){
         this.taskName = taskName;
-        this.taskBody = null;
-        this.deadline = null;
+        this.taskBody = taskBody;
+        this.deadline = deadline;
         this.taskStatus = TaskStatus.TODO;
     }
 

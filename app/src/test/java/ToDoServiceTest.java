@@ -30,7 +30,7 @@ private ToDoController toDoController;
     String taskName = "testTask";
     String taskBody = "doTest";
    LocalDate deadline = LocalDate.parse("2025-09-09", DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-    when(taskRepository.findTask(taskName)).thenReturn(null);
+    when(taskRepository.findTaskByName(taskName)).thenReturn(null);
     doNothing().when(taskRepository).addTask(any());
     Assertions.assertEquals("Задача успешно добавлена", toDoService.addTask(taskName, taskBody, deadline));
     verify(taskRepository, times(1)).addTask(any());
@@ -39,15 +39,17 @@ private ToDoController toDoController;
 @Test
 public void addTask_ExistTask() {
     String taskName = "task";
-    Task task = new Task(taskName);
-    when(taskRepository.findTask("task")).thenReturn(task);
+    String taskBody = "doTest";
+    LocalDate deadline = LocalDate.parse("2025-09-09", DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+    Task task = new Task(taskName, taskBody, deadline);
+    when(taskRepository.findTaskByName("task")).thenReturn(task);
     Assertions.assertThrows(TaskAlreadyExistsException.class,() -> toDoService.addTask("task", null, null));
     verify(taskRepository, never()).addTask(any());
 }
 
 @Test
 public void addTask_TaskNameIsNull() throws TaskAlreadyExistsException {
-    Task task = new Task(null);
+    Task task = new Task(null, null, null);
     Assertions.assertEquals("Название задачи не может быть пустым",
             toDoService.addTask(null,null,null));
     verify(taskRepository, never()).addTask(any());
@@ -56,9 +58,9 @@ public void addTask_TaskNameIsNull() throws TaskAlreadyExistsException {
     @Test
     public void editTask_TaskExists_Success() {
         String oldName = "Old Task";
-        Task task = new Task(oldName);
+        Task task = new Task(oldName, null, null);
 
-        when(taskRepository.findTask(oldName)).thenReturn(task);
+        when(taskRepository.findTaskByName(oldName)).thenReturn(task);
 
         String updatedName = "Updated Task";
         String updatedBody = "Updated body";
@@ -77,9 +79,11 @@ public void addTask_TaskNameIsNull() throws TaskAlreadyExistsException {
     @Test
     public void deleteTask_TaskExists_Success() throws Exception {
         String taskName = "TaskToDelete";
-        Task task = new Task(taskName);
+        String taskBody = "doTest";
+        LocalDate deadline = LocalDate.parse("2025-09-09", DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+        Task task = new Task(taskName, taskBody, deadline);
 
-        when(taskRepository.findTask(taskName)).thenReturn(task);
+        when(taskRepository.findTaskByName(taskName)).thenReturn(task);
         doNothing().when(taskRepository).deleteTask(task);
 
         String result = toDoService.deleteTask(taskName);
@@ -89,8 +93,8 @@ public void addTask_TaskNameIsNull() throws TaskAlreadyExistsException {
     }
     @Test
 public void deleteTask_TaskNotFound() {
-    Task task = new Task("task");
-    when(taskRepository.findTask(task.getTaskName())).thenReturn(null);
+    Task task = new Task("task", "doTest", LocalDate.parse("2025-09-09", DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+    when(taskRepository.findTaskByName(task.getTaskName())).thenReturn(null);
     Assertions.assertThrows(NotFoundException.class, () -> toDoService.deleteTask(task.getTaskName()));
         verify(taskRepository, never()).deleteTask(any());
     }
@@ -99,9 +103,9 @@ public void deleteTask_TaskNotFound() {
     @Test
     public void filterTasksByStatus_ReturnsFilteredList() throws NotFoundException {
         TaskStatus status = TaskStatus.TODO;
-        Task task1 = new Task("task1");
+        Task task1 = new Task("task1", null, null);
         task1.setTaskStatus(status);
-        Task task2 = new Task("task2");
+        Task task2 = new Task("task2", null, null);
         List<Task> filteredTasks = new ArrayList<>();
         filteredTasks.add(task1);
         filteredTasks.add(task2);
@@ -128,10 +132,10 @@ public void deleteTask_TaskNotFound() {
 
     @Test
     public void sortTasks_ByDeadline_Success() throws Exception {
-        TaskStatus status = TaskStatus.TODO;
-        Task task1 = new Task("task1");
+        TaskStatus status = TaskStatus.DONE;
+        Task task1 = new Task("task1", null, null);
         task1.setTaskStatus(status);
-        Task task2 = new Task("task2");
+        Task task2 = new Task("task2", null, null);
         List<Task> sortedTasks = new ArrayList<>();
         sortedTasks.add(task1);
         sortedTasks.add(task2);

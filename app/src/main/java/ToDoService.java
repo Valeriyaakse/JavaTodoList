@@ -3,6 +3,7 @@ import Exceptions.TaskAlreadyExistsException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 public class ToDoService {
     private TaskRepository taskRepository;
@@ -10,7 +11,7 @@ public class ToDoService {
         this.taskRepository = taskRepository;
     }
 
-    public static Command getCommand(String command) throws NotFoundException {
+    public static Command getCommand(String command)  {
         Command foundedCommand = null;
         for (Command commands : Command.values()) {
             if (command.equalsIgnoreCase(commands.name())) {
@@ -21,7 +22,7 @@ public class ToDoService {
         return foundedCommand;
     }
 
-    public static TaskStatus getTaskStatus(String taskStatus) throws NotFoundException {
+    public static TaskStatus getTaskStatus(String taskStatus)  {
         TaskStatus foundedStatus = null;
         for (TaskStatus status : TaskStatus.values()) {
             if (taskStatus.equalsIgnoreCase(status.name())) {
@@ -32,39 +33,36 @@ public class ToDoService {
         return foundedStatus;
     }
 
-    public String addTask(String taskName, String taskBody, LocalDate deadline) throws  TaskAlreadyExistsException{
+    public String addTask(String taskName, String taskBody, LocalDate deadline) {
         if (taskName == null || taskName.isBlank()) {
             return "Название задачи не может быть пустым";
         }
-        if(taskRepository.findTask(taskName) != null) {
+        if(taskRepository.findTaskByName(taskName) != null) {
             throw new TaskAlreadyExistsException("Такая задача уже есть");
         }
-        Task task = new Task(taskName);
-        task.setTaskBody(taskBody);
-        task.setDeadline(deadline);
-        task.setTaskStatus(TaskStatus.TODO);
+        Task task = new Task(taskName, taskBody, deadline);
         taskRepository.addTask(task);
         return "Задача успешно добавлена";
     }
 
-    public String deleteTask(String taskNameForDelete) throws NotFoundException{
+    public String deleteTask(String taskNameForDelete) {
         if (taskNameForDelete == null) {
             return "Название задачи не может быть пустым";
         }
-        if (taskRepository.findTask(taskNameForDelete) == null) {
+        if (taskRepository.findTaskByName(taskNameForDelete) == null) {
             throw new NotFoundException("Такой задачи нет");
         }
-        Task taskForDelete = taskRepository.findTask(taskNameForDelete);
+        Task taskForDelete = taskRepository.findTaskByName(taskNameForDelete);
         taskRepository.deleteTask(taskForDelete);
         return "Задача удалена";
     }
 
-    public void getAllTasks() {
-        printTasks(new ArrayList<>(taskRepository.getAllTask()));
+    public List<Task> getAllTasks() {
+        return new ArrayList<>(taskRepository.getAllTask());
     }
 
     public String editTask(String oldTaskName, String newTaskName, String newTaskBody, TaskStatus newTaskStatus, LocalDate newDeadline) {
-        Task task = taskRepository.findTask(oldTaskName);
+        Task task = taskRepository.findTaskByName(oldTaskName);
         if (task == null) {
             return "Задача '" + oldTaskName + "' не найдена";
         }
@@ -83,11 +81,11 @@ public class ToDoService {
         return "Задача '" + oldTaskName + "' изменена";
     }
 
-    public ArrayList<Task> filterTasksByStatus(String taskStatusForFilter) throws NotFoundException {
+    public List<Task> filterTasksByStatus(String taskStatusForFilter)  {
       return taskRepository.filterTasks(getTaskStatus(taskStatusForFilter));
     }
 
-    public ArrayList<Task> sortTasks(String typeOfSort) throws NotFoundException {
+    public List<Task> sortTasks(String typeOfSort)  {
         switch (typeOfSort) {
             case "срок":
                 return taskRepository.sortedTasksByDeadline();
@@ -102,7 +100,7 @@ public class ToDoService {
         System.exit(0);
     }
 
-    public void printTasks(ArrayList<Task> tasks) {
+    public void printTasks(List<Task> tasks) {
         if (tasks.isEmpty()) {
             System.out.println("Список задач пуст");
             return;

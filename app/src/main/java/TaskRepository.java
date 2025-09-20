@@ -1,26 +1,28 @@
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.Getter;
 @Getter
 public class TaskRepository {
-        private ArrayList<Task> tasks;
+        private List<Task> tasks;
 
-        TaskRepository() {
+       public TaskRepository() {
             tasks = new ArrayList<>();
         }
 
-        void addTask(Task newTask) {
+        public void addTask(Task newTask) {
             tasks.add(newTask);
         }
-        void deleteTask(Task task)  {
+        public void deleteTask(Task task)  {
             tasks.remove(task);
         }
-        ArrayList<Task> getAllTask() {
+       public List<Task> getAllTask() {
             return  tasks;
         }
 
-        Task findTask(String taskName) {
+       public Task findTaskByName(String taskName) {
             for (Task task: tasks) {
                 if (task.getTaskName().equals(taskName))
                     return task;
@@ -28,14 +30,14 @@ public class TaskRepository {
             return null;
         }
 
-        ArrayList<Task> filterTasks(TaskStatus taskStatus) {
+       public List<Task> filterTasks(TaskStatus taskStatus) {
             return  tasks.stream().filter(task -> task.getTaskStatus() == taskStatus).collect(Collectors.toCollection(ArrayList::new));
         }
 
-        ArrayList<Task> sortedTasksByDeadline() {
+       public List<Task> sortedTasksByDeadline() {
             return  tasks.stream().sorted(Comparator.comparing(Task::getDeadline)).collect(Collectors.toCollection(ArrayList::new));
         }
-        ArrayList<Task> sortedTasksByTaskStatus() {
+       public List<Task> sortedTasksByTaskStatus() {
             return tasks.stream().sorted(Comparator.comparing(Task::getTaskStatus)).collect(Collectors.toCollection(ArrayList::new));
         }
     }
