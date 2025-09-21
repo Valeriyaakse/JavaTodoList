@@ -113,11 +113,11 @@ public class ToDoController {
         toDoService.printTasks(toDoService.sortTasks(typeOfSort));
     }
 
-
-    public static void main (String[]args){
-            TaskRepository taskRepository = new TaskRepository();
-            ToDoService toDoService = new ToDoService(taskRepository);
-            ToDoController toDoController = new ToDoController(toDoService);
-            toDoController.run();
-   }
+//
+//    public static void main (String[]args){
+//            TaskRepository taskRepository = new TaskRepository();
+//            ToDoService toDoService = new ToDoService(taskRepository);
+//            ToDoController toDoController = new ToDoController(toDoService);
+//            toDoController.run();
+//   }
 }
